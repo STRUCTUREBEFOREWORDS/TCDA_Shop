@@ -17,7 +17,7 @@ interface Product {
   images?: string[];
 }
 type Category = 'ALL' | 'HOODIE' | 'ZIP HOODIE' | 'T-SHIRT';
-const CATEGORIES: Category[] = ['ALL', 'HOODIE', 'ZIP HOODIE', 'T-SHIRT'];
+const CATEGORIES: Category[] = ['ALL', 'HOODIE', 'ZIP HOODIE'];
 const CATEGORY_I18N_KEY: Record<Category, string> = {
   'ALL':       'shop.all',
   'HOODIE':    'shop.hoodie',

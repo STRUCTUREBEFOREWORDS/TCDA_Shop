@@ -46,7 +46,7 @@ export function LookbookPage() {
   const cards = useMemo(() => {
     if (!loaded) return [];
     const nameOf = (pid: string) => products[pid]?.name ?? "";
-    const rest = looks.filter((l) => products[l.pid]?.shipping_available !== false);
+    const rest = looks.filter((l) => products[l.pid] && products[l.pid].shipping_available !== false);
     const result: Look[] = [];
     while (rest.length > 0) {
       const n1 = result.length > 0 ? nameOf(result[result.length - 1].pid) : null;

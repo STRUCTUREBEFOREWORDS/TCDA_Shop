@@ -46,18 +46,12 @@ const NAV_LINK_STYLE: React.CSSProperties = {
 };
 
 const GENDER_FILTERS = [
-  { key: "male", label: "MEN'S" },
-  { key: "female", label: "WOMEN'S" },
   { key: "unisex", label: "UNISEX" },
 ];
 
 const CATEGORY_FILTERS = [
   { key: "new", label: "NEW" },
-  { key: "tshirt", label: "TOPS" },
-  { key: "jacket", label: "OUTERWEAR" },
   { key: "sweatshirt", label: "SWEATSHIRTS" },
-  { key: "bottoms", label: "BOTTOMS" },
-  { key: "accessories", label: "ACCESSORIES" },
 ];
 
 export function TCDA_GlobalNav() {

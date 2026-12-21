@@ -73,7 +73,7 @@ export function TopPage() {
 
   const lookCards = useMemo(() => {
     if (!products) return [];
-    return looks.filter((l) => products[l.pid]?.shipping_available !== false).slice(0, LOOKBOOK_COUNT);
+    return looks.filter((l) => products[l.pid] && products[l.pid].shipping_available !== false).slice(0, LOOKBOOK_COUNT);
   }, [looks, products]);
 
   return (
