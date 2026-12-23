@@ -45,13 +45,10 @@ const NAV_LINK_STYLE: React.CSSProperties = {
   textTransform: "uppercase",
 };
 
-const GENDER_FILTERS = [
-  { key: "unisex", label: "UNISEX" },
-];
-
 const CATEGORY_FILTERS = [
-  { key: "new", label: "NEW" },
-  { key: "sweatshirt", label: "SWEATSHIRTS" },
+  { key: "", label: "ALL" },
+  { key: "hoodie", label: "UNISEX HOODIE" },
+  { key: "zip-hoodie", label: "UNISEX ZIP HOODIE" },
 ];
 
 export function TCDA_GlobalNav() {
@@ -203,7 +200,7 @@ export function TCDA_GlobalNav() {
                   borderBottom: "1px solid var(--color-border)",
                   padding: "48px clamp(24px, 6vw, 80px)",
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
+                  gridTemplateColumns: "1fr",
                   gap: "48px",
                   maxWidth: "480px",
                   marginLeft: "clamp(24px, 6vw, 80px)",
@@ -224,7 +221,7 @@ export function TCDA_GlobalNav() {
                   {CATEGORY_FILTERS.map((f) => (
                     <Link
                       key={f.key}
-                      to={`/${language}/collection?category=${f.key}`}
+                      to={`/${language}/collection${f.key ? `?category=${f.key}` : ""}`}
                       onClick={() => setCollectionOpen(false)}
                       style={{
                         fontFamily: "var(--font-body)",
@@ -242,38 +239,6 @@ export function TCDA_GlobalNav() {
                   ))}
                 </div>
 
-                {/* ジェンダー列 */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                  <span style={{
-                    fontFamily: "var(--font-body)",
-                    fontSize: "9px",
-                    letterSpacing: "0.2em",
-                    color: "var(--color-text-tertiary)",
-                    textTransform: "uppercase",
-                    marginBottom: "4px",
-                  }}>
-                    Gender
-                  </span>
-                  {GENDER_FILTERS.map((f) => (
-                    <Link
-                      key={f.key}
-                      to={`/${language}/collection?gender=${f.key}`}
-                      onClick={() => setCollectionOpen(false)}
-                      style={{
-                        fontFamily: "var(--font-body)",
-                        fontSize: "12px",
-                        letterSpacing: "0.15em",
-                        textTransform: "uppercase",
-                        color: "var(--color-text-secondary)",
-                        transition: "var(--transition-base)",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-text)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
-                    >
-                      {f.label}
-                    </Link>
-                  ))}
-                </div>
               </div>
             </>
           )}
@@ -401,7 +366,7 @@ export function TCDA_GlobalNav() {
                       {CATEGORY_FILTERS.map((f) => (
                         <Link
                           key={f.key}
-                          to={`/${language}/collection?category=${f.key}`}
+                          to={`/${language}/collection${f.key ? `?category=${f.key}` : ""}`}
                           onClick={() => setMobileOpen(false)}
                           style={{
                             fontFamily: "var(--font-body)",
@@ -416,34 +381,6 @@ export function TCDA_GlobalNav() {
                       ))}
                     </div>
 
-                    {/* ジェンダー */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                      <span style={{
-                        fontFamily: "var(--font-body)",
-                        fontSize: "9px",
-                        letterSpacing: "0.2em",
-                        color: "var(--color-text-tertiary)",
-                        textTransform: "uppercase",
-                      }}>
-                        Gender
-                      </span>
-                      {GENDER_FILTERS.map((f) => (
-                        <Link
-                          key={f.key}
-                          to={`/${language}/collection?gender=${f.key}`}
-                          onClick={() => setMobileOpen(false)}
-                          style={{
-                            fontFamily: "var(--font-body)",
-                            fontSize: "13px",
-                            letterSpacing: "0.15em",
-                            textTransform: "uppercase",
-                            color: "var(--color-text-secondary)",
-                          }}
-                        >
-                          {f.label}
-                        </Link>
-                      ))}
-                    </div>
                   </div>
                 )}
               </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "motion/react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { Helmet } from "react-helmet-async";
@@ -76,20 +76,14 @@ function ProductCard({
   );
 }
 
-const GENDER_FILTERS = [
-  { key: "male", label: "MEN'S" },
-  { key: "female", label: "WOMEN'S" },
-  { key: "unisex", label: "UNISEX" },
+const CATEGORY_FILTERS = [
+  { key: "", label: "ALL" },
+  { key: "hoodie", label: "UNISEX HOODIE" },
+  { key: "zip-hoodie", label: "UNISEX ZIP HOODIE" },
 ];
 
-const CATEGORY_FILTERS = [
-  { key: "new", label: "NEW" },
-  { key: "tshirt", label: "TOPS" },
-  { key: "jacket", label: "OUTERWEAR" },
-  { key: "sweatshirt", label: "SWEATSHIRTS" },
-  { key: "bottoms", label: "BOTTOMS" },
-  { key: "accessories", label: "ACCESSORIES" },
-];
+// API の category は両方とも "sweatshirt" のため、商品名で区分する
+const productType = (name: string) => (/zip/i.test(name) ? "zip-hoodie" : "hoodie");
 
 const FILTER_BUTTON_STYLE = (active: boolean): React.CSSProperties => ({
   fontFamily: "var(--font-body)",
@@ -115,34 +109,17 @@ export function CollectionPage() {
   const canonical = `https://tcdashop.com${pathname.replace(/\/?$/, "/")}`;
   const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState<string>(searchParams.get("category") ?? "new");
-  const [activeGender, setActiveGender] = useState<string>(searchParams.get("gender") ?? "unisex");
+  const [activeFilter, setActiveFilter] = useState<string>(
+    CATEGORY_FILTERS.find((f) => f.key === searchParams.get("category"))?.key ?? ""
+  );
   const [visibleCount, setVisibleCount] = useState(24);
   const PAGE_SIZE = 24;
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const availableCategories = useMemo(
-    () => new Set(allProducts.map((p) => p.category).filter(Boolean) as string[]),
-    [allProducts]
-  );
-  const visibleCategoryFilters = useMemo(
-    () => CATEGORY_FILTERS.filter((f) => f.key === "new" || availableCategories.has(f.key)),
-    [availableCategories]
-  );
-  const availableGenders = useMemo(
-    () => new Set(products.map((p) => p.gender_type).filter(Boolean) as string[]),
-    [products]
-  );
-  const visibleGenderFilters = useMemo(
-    () => GENDER_FILTERS.filter((f) => availableGenders.has(f.key)),
-    [availableGenders]
-  );
-
   const filteredProducts = products
     .filter((p) => p.shipping_available !== false)
-    .filter((p) => !activeGender || p.gender_type === activeGender);
+    .filter((p) => !activeFilter || productType(p.name) === activeFilter);
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
 
@@ -160,22 +137,6 @@ export function CollectionPage() {
   }, [hasMore, loadMore]);
 
   useEffect(() => {
-    if (!countryCode) return;
-    fetch(`https://api.tcdashop.com/products?country_code=${countryCode}`)
-      .then((res) => res.json())
-      .then((data) => setAllProducts(data.products ?? []))
-      .catch(() => {});
-  }, [countryCode]);
-
-  useEffect(() => {
-    if (availableGenders.size === 0) return;
-    if (!availableGenders.has(activeGender)) {
-      const first = GENDER_FILTERS.find((f) => availableGenders.has(f.key));
-      if (first) setActiveGender(first.key);
-    }
-  }, [availableGenders]);
-
-  useEffect(() => {
     pushDataLayer('page_view', {
       page_type: 'collection',
       collection_name: 'main',
@@ -187,46 +148,18 @@ export function CollectionPage() {
 
   useEffect(() => {
     setLoading(true);
-    const cc = countryCode ? `&country_code=${countryCode}` : "";
-    const url = activeFilter
-      ? `https://api.tcdashop.com/products?category=${encodeURIComponent(activeFilter)}${cc}`
-      : `https://api.tcdashop.com/products${cc ? `?${cc.slice(1)}` : ""}`;
-    fetch(url)
+    const cc = countryCode ? `?country_code=${countryCode}` : "";
+    fetch(`https://api.tcdashop.com/products${cc}`)
       .then((res) => res.json())
       .then((data) => setProducts(data.products ?? []))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [activeFilter, countryCode]);
-
-  useEffect(() => {
-    if (products.length === 0 || activeFilter !== "new") return;
-    if (products.some((p) => p.gender_type === activeGender)) return;
-
-    // NEW × activeGender が 0件 → NEW全体で最多カテゴリーにフォールバック
-    const counts: Record<string, number> = {};
-    products.forEach((p) => {
-      if (p.category) counts[p.category] = (counts[p.category] ?? 0) + 1;
-    });
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (top) setActiveFilter(top);
-  }, [products]);
+  }, [countryCode]);
 
   const handleFilterChange = (key: string) => {
     setActiveFilter(key);
     setVisibleCount(PAGE_SIZE);
-    const params: Record<string, string> = {};
-    if (key) params.category = key;
-    if (activeGender) params.gender = activeGender;
-    setSearchParams(params, { replace: true });
-  };
-
-  const handleGenderChange = (key: string) => {
-    setActiveGender(key);
-    setVisibleCount(PAGE_SIZE);
-    const params: Record<string, string> = {};
-    if (activeFilter) params.category = activeFilter;
-    if (key) params.gender = key;
-    setSearchParams(params, { replace: true });
+    setSearchParams(key ? { category: key } : {}, { replace: true });
   };
 
   const convertAndFormat = (jpy: number) => {
@@ -294,26 +227,11 @@ export function CollectionPage() {
           className="flex gap-6 overflow-x-auto"
           style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch", paddingBottom: "12px" } as React.CSSProperties}
         >
-          {visibleCategoryFilters.map((f) => (
+          {CATEGORY_FILTERS.map((f) => (
             <button
               key={f.key}
               onClick={() => handleFilterChange(f.key)}
               style={FILTER_BUTTON_STYLE(activeFilter === f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        {/* 下段: ジェンダー（存在するgender_typeのみ表示） */}
-        <div
-          className="flex gap-6 overflow-x-auto"
-          style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
-        >
-          {visibleGenderFilters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => handleGenderChange(f.key)}
-              style={FILTER_BUTTON_STYLE(activeGender === f.key)}
             >
               {f.label}
             </button>
