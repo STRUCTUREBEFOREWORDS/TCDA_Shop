@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { ShoppingBag, X, Menu } from "lucide-react";
 import { useGlobalContext } from "../pages/Root";
@@ -56,6 +56,10 @@ export function TCDA_GlobalNav() {
     useGlobalContext();
   const { t } = useTranslation();
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  // 白背景のページでは白背景用のロゴを使う。スクロール後はヘッダーが黒くなるので通常のロゴに戻す
+  const onLight = /^\/[^/]+\/(payment-success|payment-cancelled|review)(\/|$)/.test(pathname);
+  const logoSrc = onLight && !scrolled ? "/logo-header-onlight.png" : "/logo-header.png";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false);
@@ -92,7 +96,7 @@ export function TCDA_GlobalNav() {
             className="opacity-90 hover:opacity-100 transition-opacity duration-300"
             style={{ fontFamily: "var(--font-display)", letterSpacing: "var(--ls-display)" }}
           >
-            <img src="https://cdn.tcdashop.com/logo/1.png" srcSet="https://cdn.tcdashop.com/logo/1-small.png 48w, https://cdn.tcdashop.com/logo/1.png 768w" sizes="48px" alt="TCDA" className="h-6 w-auto" />
+            <img src={logoSrc} alt="TCDA" className="h-6 w-6 object-contain" />
           </Link>
 
           {/* Center — Nav links (desktop) */}
@@ -298,7 +302,7 @@ export function TCDA_GlobalNav() {
                 to={`/${language}/`}
                 onClick={() => setMobileOpen(false)}
               >
-                <img src="https://cdn.tcdashop.com/logo/1.png" alt="TCDA" className="h-6 w-auto opacity-90" />
+                <img src="/logo-header.png" alt="TCDA" className="h-6 w-6 object-contain opacity-90" />
               </Link>
               <button
                 onClick={() => setMobileOpen(false)}

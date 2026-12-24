@@ -22,7 +22,7 @@ interface Product {
   shipping_available?: boolean;
 }
 
-const FALLBACK_IMAGE = "https://cdn.tcdashop.com/logo/1.png";
+const FALLBACK_IMAGE = "/icon512.png";
 
 function ProductCard({
   product,

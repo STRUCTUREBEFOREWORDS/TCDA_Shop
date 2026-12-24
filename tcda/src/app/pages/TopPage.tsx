@@ -92,7 +92,7 @@ export function TopPage() {
         "name": "TCDA",
         "legalName": "Transcend Creative Dimension Aura",
         "url": "https://tcdashop.com",
-        "logo": "https://cdn.tcdashop.com/logo/1.webp",
+        "logo": "https://tcdashop.com/icon512.png",
         "sameAs": [
           "https://www.instagram.com/tcda.apparel/",
           "https://www.tiktok.com/@tcda.apparel",
