@@ -51,6 +51,18 @@ const CATEGORY_FILTERS = [
   { key: "zip-hoodie", label: "UNISEX ZIP HOODIE" },
 ];
 
+// 白背景の上に透過ヘッダーが重なる間だけ、ロゴ・ナビ・右側の操作部を黒系にする(展開パネルとモバイルメニューには適用しない)
+const ON_LIGHT_VARS = {
+  "--color-text": "#080808",
+  "--color-text-secondary": "rgba(8,8,8,0.75)",
+  "--color-text-tertiary": "rgba(8,8,8,0.6)",
+  "--color-bg": "#ffffff",
+  "--nav-input-border": "rgba(8,8,8,0.45)",
+  "--nav-button-border": "rgba(8,8,8,0.5)",
+} as React.CSSProperties;
+const ON_LIGHT_CLASS =
+  "[&_input::placeholder]:text-[rgba(8,8,8,0.6)] focus-visible:![outline:2px_solid_#080808] focus-visible:outline-offset-2 [&_:focus-visible]:![outline:2px_solid_#080808] [&_:focus-visible]:outline-offset-2";
+
 export function TCDA_GlobalNav() {
   const { language, cartCount, setIsCartOpen } =
     useGlobalContext();
@@ -59,7 +71,8 @@ export function TCDA_GlobalNav() {
   const { pathname } = useLocation();
   // 白背景のページでは白背景用のロゴを使う。スクロール後はヘッダーが黒くなるので通常のロゴに戻す
   const onLight = /^\/[^/]+\/(payment-success|payment-cancelled|review)(\/|$)/.test(pathname);
-  const logoSrc = onLight && !scrolled ? "/logo-header-onlight.png" : "/logo-header.png";
+  const lightHeader = onLight && !scrolled;
+  const logoSrc = lightHeader ? "/logo-header-onlight.png" : "/logo-header.png";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false);
@@ -93,14 +106,17 @@ export function TCDA_GlobalNav() {
           {/* Left — Logo */}
           <Link
             to={`/${language}/`}
-            className="opacity-90 hover:opacity-100 transition-opacity duration-300"
+            className={`opacity-90 hover:opacity-100 transition-opacity duration-300 ${lightHeader ? ON_LIGHT_CLASS : ""}`}
             style={{ fontFamily: "var(--font-display)", letterSpacing: "var(--ls-display)" }}
           >
             <img src={logoSrc} alt="TCDA" className="h-6 w-6 object-contain" />
           </Link>
 
           {/* Center — Nav links (desktop) */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav
+            className={`hidden lg:flex items-center gap-8 ${lightHeader ? ON_LIGHT_CLASS : ""}`}
+            style={lightHeader ? ON_LIGHT_VARS : undefined}
+          >
             {/* COLLECTION: button → panel */}
             <button
               onClick={() => setCollectionOpen((v) => !v)}
@@ -153,9 +169,9 @@ export function TCDA_GlobalNav() {
                     fontFamily: "var(--font-body)",
                     fontSize: "10px",
                     letterSpacing: "var(--ls-nav)",
-                    color: "#f0f0f0",
+                    color: "var(--color-text)",
                     background: "transparent",
-                    border: "1px solid #333",
+                    border: "1px solid var(--nav-input-border, #333)",
                     padding: "5px 10px",
                     outline: "none",
                     width: "160px",
@@ -170,7 +186,7 @@ export function TCDA_GlobalNav() {
                     letterSpacing: "var(--ls-nav)",
                     color: "var(--color-text)",
                     background: "transparent",
-                    border: "1px solid rgba(255,255,255,0.5)",
+                    border: "1px solid var(--nav-button-border, rgba(255,255,255,0.5))",
                     padding: "5px 12px",
                     cursor: status === "loading" ? "wait" : "pointer",
                     opacity: status === "loading" ? 0.6 : 1,
@@ -248,7 +264,10 @@ export function TCDA_GlobalNav() {
           )}
 
           {/* Right — Controls */}
-          <div className="flex items-center gap-5">
+          <div
+            className={`flex items-center gap-5 ${lightHeader ? ON_LIGHT_CLASS : ""}`}
+            style={lightHeader ? ON_LIGHT_VARS : undefined}
+          >
             {/* Cart */}
             <button
               onClick={() => setIsCartOpen(true)}
